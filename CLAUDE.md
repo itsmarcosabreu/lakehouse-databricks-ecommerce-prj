@@ -62,3 +62,17 @@ Mudanças nessas decisões devem ser discutidas antes da implementação.
 ## Plugin
 
 O plugin oficial da Databricks (`databricks aitools install`) está habilitado em `.claude/settings.json`. Para tarefas de Databricks, carregue primeiro a skill `databricks-core` e depois a skill do produto (Unity Catalog, Jobs, Dashboards, Genie).
+
+## Agent skills
+
+### Issue tracker
+
+Spec e tickets no GitHub Issues deste repositório, via `gh`. Ver `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+As cinco labels padrão (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). Ver `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Contexto único: glossário em `docs/glossario.md` e ADRs em `docs/adr/`. Ver `docs/agents/domain.md`.
