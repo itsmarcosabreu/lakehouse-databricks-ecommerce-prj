@@ -9,11 +9,18 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | DNS | *Domain Name System*: serviço que traduz o nome de um host em endereço IP |
 | Execution Policy | Política do PowerShell que controla a execução de scripts `.ps1`; o padrão `Restricted` bloqueia todos |
 | Free Edition | Edição gratuita e sem prazo do Databricks, com compute serverless e limites de uso e de acesso de saída à internet |
+| JDBC | *Java Database Connectivity*: interface padrão para acessar bancos relacionais; o Spark a usa (`spark.read.format("jdbc")`) para ler o Postgres do Supabase |
+| Migration | Arquivo SQL versionado que altera o schema do banco; aplicado com `npx supabase db push` |
 | OAuth | Protocolo de autorização em que o login é feito pelo navegador e a CLI recebe um token temporário, sem guardar senha ou token fixo em arquivo |
 | OLTP | *Online Transaction Processing*: banco de dados do sistema operacional (vendas, cadastros), otimizado para muitas escritas pequenas. Aqui, o Supabase |
 | Pooler (Supabase) | Intermediário de conexões do Postgres no Supabase. Porta 5432: session pooler; porta 6543: transaction pooler |
 | Profile (Databricks CLI) | Configuração nomeada de conexão com um workspace, salva em `~/.databrickscfg` |
+| RLS (Row Level Security) | Recurso do Postgres que filtra o acesso por linha via políticas; habilitado sem políticas, bloqueia a API pública do Supabase mas não o dono das tabelas |
+| Secret scope | Coleção nomeada de segredos do Databricks, lida com `dbutils.secrets.get`; valores impressos aparecem como `[REDACTED]` |
 | Serverless | Compute gerenciado pelo provedor, sem provisionar clusters; na Free Edition roda notebooks e consultas |
+| Soft delete | Exclusão lógica: a linha é marcada em `deleted_at` em vez de removida, e a mudança é capturada pela ingestão incremental |
 | SQL Warehouse | Recurso de compute do Databricks para consultas SQL; na Free Edition apenas o tamanho 2X-Small |
 | TCP | *Transmission Control Protocol*: protocolo de conexão confiável sobre o qual o Postgres e o JDBC trafegam |
+| Trigger | Função executada automaticamente pelo banco em eventos de INSERT ou UPDATE; aqui, `definir_updated_at` força `updated_at = now()` |
 | uv | Gerenciador de pacotes e de versões do Python; fixa a versão com `uv python pin` e instala dependências com `uv sync` |
+| Watermark | Marca do maior `updated_at` já ingerido; a leitura incremental traz apenas linhas acima dela |
