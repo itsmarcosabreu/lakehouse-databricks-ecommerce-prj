@@ -1,0 +1,29 @@
+# Claude Code (configurações pessoais)
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Databricks CLI (estado local do aitools e do CLI)
+.databricks/
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Node
+node_modules/
+
+# Supabase CLI (arquivos temporários locais)
+supabase/.temp/
+supabase/.branches/
+
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini

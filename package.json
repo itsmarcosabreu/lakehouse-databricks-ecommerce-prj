@@ -1,0 +1,9 @@
+{
+  "name": "lakehouse-databricks-ecommerce-prj",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fixa a versão do Supabase CLI usada no projeto (npx supabase).",
+  "devDependencies": {
+    "supabase": "^3.4.0"
+  }
+}

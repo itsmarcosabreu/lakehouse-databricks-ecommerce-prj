@@ -1,0 +1,30 @@
+{
+  "enabledPlugins": {
+    "databricks@claude-plugins-official": true
+  },
+  "permissions": {
+    "allow": [
+      "Bash(uv sync:*)",
+      "Bash(uv run pytest:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(npx supabase --version)",
+      "Bash(npx supabase projects list:*)",
+      "Bash(npx supabase migration list:*)",
+      "Bash(databricks auth profiles:*)",
+      "Bash(databricks current-user me:*)",
+      "Bash(databricks catalogs list:*)",
+      "Bash(databricks schemas list:*)",
+      "Bash(databricks tables list:*)",
+      "Bash(databricks tables get:*)",
+      "Bash(databricks jobs list:*)",
+      "Bash(databricks jobs get:*)",
+      "Bash(databricks experimental aitools tools discover-schema:*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}
