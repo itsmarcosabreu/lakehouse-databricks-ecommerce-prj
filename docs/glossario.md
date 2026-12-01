@@ -10,19 +10,23 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Catálogo | Primeiro nível do namespace de três níveis do Unity Catalog (`catálogo.schema.tabela`); aqui, `ecommerce` |
 | CLI | *Command-Line Interface*: programa operado por comandos no terminal (aqui: Databricks CLI, Supabase CLI, GitHub CLI) |
 | Coluna de controle | Coluna de metadados adicionada pela ingestão, fora do modelo de negócio; na Bronze, `_ingerido_em` e `_tabela_origem` |
+| Deduplicação | Manter uma única linha por chave; a Silver mantém a versão de maior `updated_at`, com desempate por `_ingerido_em` |
 | Default Storage | Armazenamento gerenciado pelo Databricks usado pelos catálogos quando o metastore não tem storage root, como na Free Edition; o `CREATE CATALOG` em SQL serverless sem local cria o catálogo nele |
 | Delta Lake / tabela Delta | Formato de armazenamento de tabelas do Databricks, com transações ACID e histórico de versões (`describe history`); formato das tabelas do medalhão |
 | devDependency | Dependência do `package.json` usada apenas no desenvolvimento; instalada com `npm install <pacote> --save-dev` |
 | DNS | *Domain Name System*: serviço que traduz o nome de um host em endereço IP |
 | Execution Policy | Política do PowerShell que controla a execução de scripts `.ps1`; o padrão `Restricted` bloqueia todos |
 | Free Edition | Edição gratuita e sem prazo do Databricks, com compute serverless e limites de uso e de acesso de saída à internet |
+| Integridade referencial | Garantia de que toda chave estrangeira aponta para um registro existente; a origem não a impõe, e a Silver a verifica e a auditoria a confere |
 | JDBC | *Java Database Connectivity*: interface padrão para acessar bancos relacionais; o Spark a usa (`spark.read.format("jdbc")`) para ler o Postgres do Supabase |
+| MERGE (upsert) | Comando SQL que, em uma única transação, insere chaves novas, atualiza as existentes e pode excluir as ausentes da origem; aplica a Silver e a quarentena |
 | Migration | Arquivo SQL versionado que altera o schema do banco; aplicado com `npx supabase db push` |
 | OAuth | Protocolo de autorização em que o login é feito pelo navegador e a CLI recebe um token temporário, sem guardar senha ou token fixo em arquivo |
 | OLTP | *Online Transaction Processing*: banco de dados do sistema operacional (vendas, cadastros), otimizado para muitas escritas pequenas. Aqui, o Supabase |
 | Pooler (Supabase) | Intermediário de conexões do Postgres no Supabase. Porta 5432: session pooler; porta 6543: transaction pooler |
 | Profile (Databricks CLI) | Configuração nomeada de conexão com um workspace, salva em `~/.databrickscfg` |
-| Quarentena | Destino dos registros reprovados nas regras de validação da Silver, separados dos dados válidos para consulta e correção |
+| Quarentena | Destino dos registros reprovados nas regras de validação da Silver, separados dos dados válidos para consulta e correção. É em cascata: o filho cujo pai foi rejeitado também vai para a quarentena, com o motivo `referencia_rejeitada` (distinto de `referencia_orfa`, pai inexistente) |
+| Reconciliação | Conferência de que as chaves distintas da Bronze são iguais a Silver mais quarentena em cada tabela; o notebook da Silver falha se não fechar |
 | Referência órfã | Chave que aponta para um registro inexistente (por exemplo, `cliente_id` sem cliente correspondente); o gerador usa ids a partir de 900.000.000 |
 | RLS (Row Level Security) | Recurso do Postgres que filtra o acesso por linha via políticas; habilitado sem políticas, bloqueia a API pública do Supabase mas não o dono das tabelas |
 | Schema | Segundo nível do namespace do Unity Catalog, dentro de um catálogo; aqui, `bronze`, `silver` e `gold` |
