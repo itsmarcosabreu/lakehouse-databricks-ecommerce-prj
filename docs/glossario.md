@@ -5,7 +5,9 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Termo | Definição |
 |---|---|
 | Carga incremental | Execução do gerador sobre dados já existentes: avança pedidos abertos, cria clientes e pedidos novos e altera o catálogo (`python -m generator incremental`) |
+| Catálogo | Primeiro nível do namespace de três níveis do Unity Catalog (`catálogo.schema.tabela`); aqui, `ecommerce` |
 | CLI | *Command-Line Interface*: programa operado por comandos no terminal (aqui: Databricks CLI, Supabase CLI, GitHub CLI) |
+| Default Storage | Armazenamento gerenciado pelo Databricks usado pelos catálogos quando o metastore não tem storage root, como na Free Edition; o `CREATE CATALOG` em SQL serverless sem local cria o catálogo nele |
 | devDependency | Dependência do `package.json` usada apenas no desenvolvimento; instalada com `npm install <pacote> --save-dev` |
 | DNS | *Domain Name System*: serviço que traduz o nome de um host em endereço IP |
 | Execution Policy | Política do PowerShell que controla a execução de scripts `.ps1`; o padrão `Restricted` bloqueia todos |
@@ -19,6 +21,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Quarentena | Destino dos registros reprovados nas regras de validação da Silver, separados dos dados válidos para consulta e correção |
 | Referência órfã | Chave que aponta para um registro inexistente (por exemplo, `cliente_id` sem cliente correspondente); o gerador usa ids a partir de 900.000.000 |
 | RLS (Row Level Security) | Recurso do Postgres que filtra o acesso por linha via políticas; habilitado sem políticas, bloqueia a API pública do Supabase mas não o dono das tabelas |
+| Schema | Segundo nível do namespace do Unity Catalog, dentro de um catálogo; aqui, `bronze`, `silver` e `gold` |
 | Secret scope | Coleção nomeada de segredos do Databricks, lida com `dbutils.secrets.get`; valores impressos aparecem como `[REDACTED]` |
 | Seed (carga inicial) | Primeira carga do gerador, com catálogo, clientes e pedidos dos últimos 180 dias; só roda com as tabelas vazias (`python -m generator seed`) |
 | Serverless | Compute gerenciado pelo provedor, sem provisionar clusters; na Free Edition roda notebooks e consultas |
@@ -26,5 +29,6 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | SQL Warehouse | Recurso de compute do Databricks para consultas SQL; na Free Edition apenas o tamanho 2X-Small |
 | TCP | *Transmission Control Protocol*: protocolo de conexão confiável sobre o qual o Postgres e o JDBC trafegam |
 | Trigger | Função executada automaticamente pelo banco em eventos de INSERT ou UPDATE; aqui, `definir_updated_at` força `updated_at = now()` |
+| Unity Catalog | Camada de governança do Databricks que organiza dados em catálogo, schema e tabela e centraliza permissões e metadados |
 | uv | Gerenciador de pacotes e de versões do Python; fixa a versão com `uv python pin` e instala dependências com `uv sync` |
 | Watermark | Marca do maior `updated_at` já ingerido; a leitura incremental traz apenas linhas acima dela |
