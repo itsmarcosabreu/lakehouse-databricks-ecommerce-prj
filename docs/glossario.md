@@ -4,6 +4,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 
 | Termo | Definição |
 |---|---|
+| Carga incremental | Execução do gerador sobre dados já existentes: avança pedidos abertos, cria clientes e pedidos novos e altera o catálogo (`python -m generator incremental`) |
 | CLI | *Command-Line Interface*: programa operado por comandos no terminal (aqui: Databricks CLI, Supabase CLI, GitHub CLI) |
 | devDependency | Dependência do `package.json` usada apenas no desenvolvimento; instalada com `npm install <pacote> --save-dev` |
 | DNS | *Domain Name System*: serviço que traduz o nome de um host em endereço IP |
@@ -15,8 +16,11 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | OLTP | *Online Transaction Processing*: banco de dados do sistema operacional (vendas, cadastros), otimizado para muitas escritas pequenas. Aqui, o Supabase |
 | Pooler (Supabase) | Intermediário de conexões do Postgres no Supabase. Porta 5432: session pooler; porta 6543: transaction pooler |
 | Profile (Databricks CLI) | Configuração nomeada de conexão com um workspace, salva em `~/.databrickscfg` |
+| Quarentena | Destino dos registros reprovados nas regras de validação da Silver, separados dos dados válidos para consulta e correção |
+| Referência órfã | Chave que aponta para um registro inexistente (por exemplo, `cliente_id` sem cliente correspondente); o gerador usa ids a partir de 900.000.000 |
 | RLS (Row Level Security) | Recurso do Postgres que filtra o acesso por linha via políticas; habilitado sem políticas, bloqueia a API pública do Supabase mas não o dono das tabelas |
 | Secret scope | Coleção nomeada de segredos do Databricks, lida com `dbutils.secrets.get`; valores impressos aparecem como `[REDACTED]` |
+| Seed (carga inicial) | Primeira carga do gerador, com catálogo, clientes e pedidos dos últimos 180 dias; só roda com as tabelas vazias (`python -m generator seed`) |
 | Serverless | Compute gerenciado pelo provedor, sem provisionar clusters; na Free Edition roda notebooks e consultas |
 | Soft delete | Exclusão lógica: a linha é marcada em `deleted_at` em vez de removida, e a mudança é capturada pela ingestão incremental |
 | SQL Warehouse | Recurso de compute do Databricks para consultas SQL; na Free Edition apenas o tamanho 2X-Small |
