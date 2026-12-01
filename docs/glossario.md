@@ -4,10 +4,14 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 
 | Termo | Definição |
 |---|---|
+| Append | Modo de escrita que acrescenta linhas à tabela sem alterar as existentes; usado pela Bronze, que guarda cada versão como chegou |
+| Carga completa | Leitura de todas as linhas da origem; a Bronze a faz na primeira execução, quando ainda não há watermark |
 | Carga incremental | Execução do gerador sobre dados já existentes: avança pedidos abertos, cria clientes e pedidos novos e altera o catálogo (`python -m generator incremental`) |
 | Catálogo | Primeiro nível do namespace de três níveis do Unity Catalog (`catálogo.schema.tabela`); aqui, `ecommerce` |
 | CLI | *Command-Line Interface*: programa operado por comandos no terminal (aqui: Databricks CLI, Supabase CLI, GitHub CLI) |
+| Coluna de controle | Coluna de metadados adicionada pela ingestão, fora do modelo de negócio; na Bronze, `_ingerido_em` e `_tabela_origem` |
 | Default Storage | Armazenamento gerenciado pelo Databricks usado pelos catálogos quando o metastore não tem storage root, como na Free Edition; o `CREATE CATALOG` em SQL serverless sem local cria o catálogo nele |
+| Delta Lake / tabela Delta | Formato de armazenamento de tabelas do Databricks, com transações ACID e histórico de versões (`describe history`); formato das tabelas do medalhão |
 | devDependency | Dependência do `package.json` usada apenas no desenvolvimento; instalada com `npm install <pacote> --save-dev` |
 | DNS | *Domain Name System*: serviço que traduz o nome de um host em endereço IP |
 | Execution Policy | Política do PowerShell que controla a execução de scripts `.ps1`; o padrão `Restricted` bloqueia todos |
@@ -27,6 +31,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Serverless | Compute gerenciado pelo provedor, sem provisionar clusters; na Free Edition roda notebooks e consultas |
 | Soft delete | Exclusão lógica: a linha é marcada em `deleted_at` em vez de removida, e a mudança é capturada pela ingestão incremental |
 | SQL Warehouse | Recurso de compute do Databricks para consultas SQL; na Free Edition apenas o tamanho 2X-Small |
+| Tabela gerenciada | Tabela cujos dados e metadados são administrados pelo Unity Catalog, que decide o local de armazenamento; criada com `saveAsTable` sem caminho |
 | TCP | *Transmission Control Protocol*: protocolo de conexão confiável sobre o qual o Postgres e o JDBC trafegam |
 | Trigger | Função executada automaticamente pelo banco em eventos de INSERT ou UPDATE; aqui, `definir_updated_at` força `updated_at = now()` |
 | Unity Catalog | Camada de governança do Databricks que organiza dados em catálogo, schema e tabela e centraliza permissões e metadados |
