@@ -14,6 +14,22 @@ A Galahu Store tem um sistema que registra os clientes, pedidos, pagamentos e en
 4. Quantos pedidos atrasam, e em quais estados?
 5. Quantos pedidos são cancelados, e em que etapa?
 
+### Respostas
+
+Obtidas em 02/12/2026 na camada Gold e conferidas por SQL e pelo Genie:
+
+| Pergunta | Resposta |
+|---|---|
+| 1 · Faturamento | Novembro/2026 foi o maior mês: R$ 2.561.963,38 em 587 pedidos faturados. O melhor dia foi 30/11, com R$ 436.910,33 |
+| 2 · Ticket médio | Maior em RR (R$ 11.520,67, só 3 pedidos), seguido de TO (R$ 6.417,24) e MS (R$ 5.679,98) |
+| 3 · Mais vendidos | Placas de vídeo lideram em faturamento (R$ 2.001.824,70); o produto com mais unidades é o Crucial P3 800 (41) |
+| 4 · Atrasos | Entre as UFs com 20 entregas ou mais, PA tem a maior taxa de atraso (41,0%), seguida de PI (36,7%) e CE (31,1%) |
+| 5 · Cancelamentos | 65,1% dos cancelamentos acontecem antes do pagamento (`aguardando_pagamento`) |
+
+![Painel comercial da Galahu Store no AI/BI Dashboard](dashboards/painel_comercial.png)
+
+*AI/BI Dashboard "Galahu Store · Painel comercial": KPIs com tendência mensal, faturamento por mês, etapa do cancelamento e ticket médio por UF, com filtros de período e UF.*
+
 ## Arquitetura
 
 ```mermaid
@@ -178,18 +194,6 @@ databricks jobs run-now <job_id> --profile ecommerce
 ```
 
 O notebook Bronze irá ler só o que mudou, e a Silver aplica as mudanças através do `MERGE`.
-
-## Resultados
-
-Respostas obtidas em 02/12/2026, conferidas por SQL e pelo Genie:
-
-| Pergunta | Resposta |
-|---|---|
-| 1 · Faturamento | Novembro/2026 foi o maior mês: R$ 2.561.963,38 em 587 pedidos faturados. O melhor dia foi 30/11, com R$ 436.910,33 |
-| 2 · Ticket médio | Maior em RR (R$ 11.520,67, só 3 pedidos), seguido de TO (R$ 6.417,24) e MS (R$ 5.679,98) |
-| 3 · Mais vendidos | Placas de vídeo lideram em faturamento (R$ 2.001.824,70); o produto com mais unidades é o Crucial P3 800 (41) |
-| 4 · Atrasos | Entre as UFs com 20 entregas ou mais, PA tem a maior taxa de atraso (41,0%), seguida de PI (36,7%) e CE (31,1%) |
-| 5 · Cancelamentos | 65,1% dos cancelamentos acontecem antes do pagamento (`aguardando_pagamento`) |
 
 ## Documentação
 
