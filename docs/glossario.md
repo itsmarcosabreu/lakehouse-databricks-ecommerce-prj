@@ -31,7 +31,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Pooler (Supabase) | Intermediário de conexões do Postgres no Supabase. Porta 5432: session pooler; porta 6543: transaction pooler |
 | Profile (Databricks CLI) | Configuração nomeada de conexão com um workspace, salva em `~/.databrickscfg` |
 | Quarentena | Destino dos registros reprovados nas regras de validação da Silver, separados dos dados válidos para consulta e correção. É em cascata: o filho cujo pai foi rejeitado também vai para a quarentena, com o motivo `referencia_rejeitada` (distinto de `referencia_orfa`, pai inexistente) |
-| Reconciliação | Conferência de que as chaves distintas da Bronze são iguais a Silver mais quarentena em cada tabela; o notebook da Silver falha se não fechar |
+| Reconciliação | Conferência de que as contagens batem entre as camadas: chaves distintas da Bronze iguais a Silver mais quarentena em cada tabela (o notebook da Silver falha se não fechar), e Gold igual à Silver; a auditoria repete essas checagens de forma independente |
 | Referência órfã | Chave que aponta para um registro inexistente (por exemplo, `cliente_id` sem cliente correspondente); o gerador usa ids a partir de 900.000.000 |
 | RLS (Row Level Security) | Recurso do Postgres que filtra o acesso por linha via políticas; habilitado sem políticas, bloqueia a API pública do Supabase mas não o dono das tabelas |
 | Schema | Segundo nível do namespace do Unity Catalog, dentro de um catálogo; aqui, `bronze`, `silver` e `gold` |
@@ -44,6 +44,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Tabela calendário | Tabela com um dia por linha, usada para garantir que séries não tenham buracos; a `agg_vendas_diarias` a obtém da `dim_data`, cortada entre o primeiro e o último dia com pedido, e junta as vendas com `left join` e `coalesce` |
 | Tabela gerenciada | Tabela cujos dados e metadados são administrados pelo Unity Catalog, que decide o local de armazenamento; criada com `saveAsTable` sem caminho |
 | TCP | *Transmission Control Protocol*: protocolo de conexão confiável sobre o qual o Postgres e o JDBC trafegam |
+| Temp view | View temporária (`create or replace temp view`) que existe só durante a sessão do notebook e não grava dados; a auditoria a usa para reunir as checagens sem criar tabelas |
 | Ticket médio | Valor médio dos pedidos faturados (`avg(valor_total)`), calculado por UF na pergunta 2 |
 | Trigger | Função executada automaticamente pelo banco em eventos de INSERT ou UPDATE; aqui, `definir_updated_at` força `updated_at = now()` |
 | Unity Catalog | Camada de governança do Databricks que organiza dados em catálogo, schema e tabela e centraliza permissões e metadados |
