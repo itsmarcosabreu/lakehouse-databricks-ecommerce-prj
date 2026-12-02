@@ -8,23 +8,15 @@ A Galahu Store tem um sistema que registra os clientes, pedidos, pagamentos e en
 
 ## Perguntas de negócio
 
-1. Quanto faturamos por dia e por mês?
-2. Qual o ticket médio, e como ele varia por estado?
-3. Quais categorias e produtos mais vendem?
-4. Quantos pedidos atrasam, e em quais estados?
-5. Quantos pedidos são cancelados, e em que etapa?
+Retrato de 02/12/2026, com dados fictícios gerados pelo projeto e calculados por SQL na Gold:
 
-### Respostas
-
-Obtidas em 02/12/2026 por SQL sobre a camada Gold. Os recortes por mês, UF, produto e etapa também foram conferidos no Genie:
-
-| Pergunta | Resposta |
-|---|---|
-| 1 · Quanto faturamos por dia e por mês? | **R$ 5.880.559,96** em 1.354 pedidos faturados, de 04/06 a 02/12/2026: média de **R$ 32.310,77 por dia**. Por mês: jun R$ 372,6 mil · jul R$ 374,7 mil · ago R$ 564,7 mil · set R$ 700,3 mil · out R$ 1,28 mi · **nov R$ 2,56 mi** (maior mês; melhor dia 30/11, com R$ 436.910,33) · dez R$ 24,6 mil (2 dias) |
-| 2 · Qual o ticket médio, e como varia por estado? | **R$ 4.343,10** no geral. Por UF, vai de R$ 2.661,25 (AC) a R$ 11.520,67 (RR, só 3 pedidos); depois de RR vêm TO (R$ 6.417,24) e MS (R$ 5.679,98) |
-| 3 · Quais categorias e produtos mais vendem? | Categorias, por faturamento: **Placas de vídeo** (R$ 2.001.824,70), Processadores (R$ 652.632,42) e Placas-mãe (R$ 483.202,50). Produtos, por unidades: **Crucial P3 800** (41), Kingston Fury Beast 580 (37) e Noctua NH 570 (36) |
-| 4 · Quantos pedidos atrasam, e em quais estados? | **149 de 1.076** entregas concluídas atrasaram (**13,8%**), com média de 4,0 dias de atraso. Entre as UFs com 20 entregas ou mais, as maiores taxas são PA (41,0%), PI (36,7%) e CE (31,1%) |
-| 5 · Quantos pedidos são cancelados, e em que etapa? | **335 de 1.918** pedidos (**17,5%**). Por etapa: aguardando pagamento 218 (65,1%), pago 60 (17,9%), não identificada 30 (9,0%) e enviado 27 (8,1%) |
+| Pergunta | Resposta | Tabela da Gold |
+|---|---|---|
+| 1 · Quanto faturamos por dia e por mês? | R$ 5,88 mi em 6 meses, média de R$ 32,3 mil/dia; pico em nov (R$ 2,56 mi) | `agg_vendas_diarias` (+ `dim_data`) |
+| 2 · Qual o ticket médio, e como varia por estado? | R$ 4.343,10; de R$ 2.661 (AC) a R$ 11.521 (RR) | `fato_pedidos` |
+| 3 · Quais categorias e produtos mais vendem? | Placas de vídeo (R$ 2,0 mi); produto: Crucial P3 800 (41 un.) | `fato_itens_pedido` (+ `dim_produto`) |
+| 4 · Quantos pedidos atrasam, e em quais estados? | 149 de 1.076 entregas (13,8%); mais em PA, PI e CE | `agg_entregas` |
+| 5 · Quantos pedidos são cancelados, e em que etapa? | 335 de 1.918 (17,5%); 65% antes do pagamento | `fato_pedidos` (`etapa_cancelamento`) |
 
 ![Painel comercial da Galahu Store no AI/BI Dashboard](dashboards/painel_comercial.png)
 
@@ -58,16 +50,6 @@ flowchart LR
 | Auditoria | `04_auditoria` | 46 checagens em SQL (chave única, não nulo, não negativo, integridade e reconciliação entre camadas). Qualquer falha irá interromper a execução com erro |
 | Orquestração | — | Databricks Job `pipeline_ecommerce` ([`jobs/pipeline_ecommerce.json`](jobs/pipeline_ecommerce.json)): bronze → silver → gold → auditoria, compute serverless, cada tarefa é dependente uma da outra e só roda se a anterior teve sucesso |
 | Consumo | — | AI/BI Dashboard "Galahu Store · Painel comercial" ([`dashboards/painel_comercial.lvdash.json`](dashboards/painel_comercial.lvdash.json)), com filtros de período e UF, e um espaço do agente Genie com regras de negócio e consultas de exemplo que já foram validadas |
-
-### Onde cada pergunta é respondida
-
-| Pergunta | Tabela da Gold |
-|---|---|
-| 1 · Faturamento por dia e mês | `agg_vendas_diarias` (+ `dim_data`) |
-| 2 · Ticket médio por UF | `fato_pedidos` |
-| 3 · Categorias e produtos | `fato_itens_pedido` (+ `dim_produto`) |
-| 4 · Atrasos por UF | `agg_entregas` |
-| 5 · Etapa do cancelamento | `fato_pedidos` (`etapa_cancelamento`) |
 
 ## Stack
 
