@@ -1,4 +1,4 @@
-# 06 · Gold: modelo estrela e agg_entregas
+# 06 · Gold: modelo estrela, agg_entregas e agg_vendas_diarias
 
 ## Contexto
 
@@ -12,7 +12,7 @@ Entregas da etapa:
 - 1 tabela agregada: `agg_entregas` (grão: UF × dia da entrega), que responde à pergunta 4 (atrasos de entrega por UF).
 - Conferências com `assert` no fim do notebook e consultas de exemplo para as perguntas 2 a 5.
 
-A pergunta 1 (faturamento por dia e por mês) depende de `agg_vendas_diarias`, que fica para a etapa seguinte (ticket #9). As perguntas 2, 3 e 5 são respondidas diretamente pelos fatos, sem agregada própria.
+A pergunta 1 (faturamento por dia e por mês) é respondida por `agg_vendas_diarias`, adicionada no ticket #9 (seção "agg_vendas_diarias (ticket #9)", ao fim deste documento). As perguntas 2, 3 e 5 são respondidas diretamente pelos fatos, sem agregada própria.
 
 ## Decisões
 
@@ -138,7 +138,70 @@ Evidências coletadas em 01/12/2026.
 - **Pergunta 2 (ticket médio por UF):** UFs com poucos pedidos têm ticket médio instável (ver limitações conhecidas).
 - **Pergunta 5 (etapa do cancelamento):** antes da correção da regra de `estornado`, os 316 cancelados se distribuíam em `aguardando_pagamento` 205, `pago` 61, `enviado` 26 e `nao_identificada` 24 (consulta validada antes da execução). Distribuição final, após a correção e a reexecução: `aguardando_pagamento` 205 (64,9%), `pago` 58 (18,4%), `enviado` 26 (8,2%) e `nao_identificada` 27 (8,5%).
 
-Conclusão: a Gold tem 3 dimensões, 2 fatos e 1 agregada com o grão conferido, sem dados pessoais, e responde às perguntas 2 a 5. A pergunta 1 será atendida por `agg_vendas_diarias`, na etapa seguinte.
+Conclusão (ticket #8): a Gold tinha 3 dimensões, 2 fatos e 1 agregada com o grão conferido, sem dados pessoais, e respondia às perguntas 2 a 5. A pergunta 1 foi atendida no ticket #9, descrito a seguir.
+
+## agg_vendas_diarias (ticket #9)
+
+### Contexto
+
+O ticket #9 adiciona `ecommerce.gold.agg_vendas_diarias` em `notebooks/03_gold.py`. A tabela responde à pergunta 1 do README (faturamento por dia e por mês) e completa a Gold com 7 tabelas: 3 dimensões, 2 fatos e 2 agregadas.
+
+### Decisões
+
+| Decisão | Escolha | Alternativas consideradas | Motivo |
+|---|---|---|---|
+| Grão | Um dia por linha, pela data do pedido (`data_pedido`, horário de Brasília) | Dia do pagamento ou da entrega | O faturamento é atribuído ao dia em que o pedido foi feito, o mesmo critério de `fato_pedidos` |
+| Faturamento | Reaproveita a coluna `faturado` de `fato_pedidos`; `faturamento` é a soma de `valor_total` (produtos + frete), também separado em `faturamento_produtos` e `faturamento_frete` | Redefinir o filtro de status na agregada | Mantém a definição única de venda e permite separar produtos de frete |
+| Situação do pedido | Cada pedido entra em uma única situação, com coluna própria: faturado, aguardando pagamento, cancelado (com `valor_cancelado`) ou excluído | Mostrar só o faturamento | O dashboard e o Genie podem mostrar o que foi faturado e o que ficou de fora, sem recalcular regras. `pedidos_realizados` = faturados + aguardando + cancelados; os excluídos ficam fora dele |
+| Dias sem pedido | Aparecem na tabela, com zeros | Omitir esses dias | Séries e médias diárias não pulam dias |
+
+### Construção
+
+A consulta usa duas CTEs e um `left join`:
+
+1. **`por_dia`:** agrega `fato_pedidos` por `data_pedido` com agregação condicional: `count_if` para as contagens por situação e `sum(case when ... then valor else 0 end)` para os valores.
+2. **`calendario`:** dias de `dim_data` entre o primeiro e o último dia com pedido (`min` e `max` de `por_dia`). O corte é necessário porque a `dim_data` vai além do último pedido, já que inclui as datas de entrega prevista.
+3. **Seleção final:** `calendario` com `left join` em `por_dia`, e `coalesce(..., 0)` em todas as medidas para os dias sem pedido.
+
+A tabela é criada com `CREATE OR REPLACE TABLE ... AS SELECT` e `comment`, como as demais. O notebook também traz consultas de exemplo da pergunta 1: faturamento por mês (com pedidos faturados, ticket médio e cancelados) e por dia nos últimos 30 dias com dados. O ticket médio mensal usa `nullif` no divisor para evitar divisão por zero.
+
+### Conferências
+
+Quatro `assert` novos no notebook, além dos 7 anteriores:
+
+- um dia por linha, sem buracos (`count(*) = count(distinct data)` e `count(*) = datediff(max, min) + 1`);
+- soma de `faturamento` igual à soma de `valor_total` dos pedidos faturados em `fato_pedidos`;
+- contagens por situação (faturados, aguardando, cancelados, excluídos) iguais às de `fato_pedidos`, e realizados + excluídos igual ao total de pedidos;
+- em cada linha, `pedidos_realizados` = faturados + aguardando + cancelados.
+
+### Resultado
+
+- **Cobertura:** 181 dias, de 2026-06-04 a 2026-12-01, com 2 dias sem pedido.
+- **Faturamento total:** R$ 5.626.446,39.
+- **Pedidos por situação:** 1.282 faturados, 194 aguardando pagamento, 316 cancelados e 0 excluídos.
+- **Tabelas na Gold:** 7.
+- **Conferências:** passaram.
+- **Testes:** `uv run pytest` com 22 passed.
+
+Faturamento por mês (consulta da pergunta 1):
+
+| Mês | Pedidos faturados | Faturamento (R$) | Ticket médio (R$) |
+|---|---|---|---|
+| 2026-06 | 86 | 372.647,84 | 4.333,11 |
+| 2026-07 | 99 | 374.737,04 | 3.785,22 |
+| 2026-08 | 155 | 564.736,05 | 3.643,46 |
+| 2026-09 | 143 | 700.345,97 | 4.897,52 |
+| 2026-10 | 277 | 1.281.519,39 | 4.626,42 |
+| 2026-11 | 522 | 2.332.460,10 | 4.468,31 |
+| 2026-12 | 0 | 0 | nulo |
+
+Em 2026-12 não há pedido faturado: os pedidos de 01/12 ainda aguardam pagamento. O ticket médio é nulo porque o `nullif` evita a divisão por zero.
+
+Esquema verificado: `data` é `date`; as contagens são `bigint`; `faturamento`, `valor_cancelado` e `faturamento_frete` são `decimal(22,2)`; `faturamento_produtos` é `decimal(23,2)`; o comentário de tabela está presente.
+
+### Problemas encontrados
+
+Nenhum nesta parte.
 
 ## Referências
 

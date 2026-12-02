@@ -4,7 +4,7 @@
 # MAGIC
 # MAGIC **Objetivo:** montar, no schema `ecommerce.gold`, o modelo estrela e as agregadas que respondem às perguntas de negócio do projeto:
 # MAGIC
-# MAGIC 1. Faturamento por dia e por mês (`agg_vendas_diarias`, etapa seguinte).
+# MAGIC 1. Faturamento por dia e por mês.
 # MAGIC 2. Ticket médio por UF.
 # MAGIC 3. Categorias e produtos mais vendidos.
 # MAGIC 4. Atrasos de entrega por UF.
@@ -15,8 +15,8 @@
 # MAGIC **Saídas** (tabelas Delta gerenciadas, recriadas a cada execução com o valor atual de cada registro):
 # MAGIC - `dim_cliente`, `dim_produto` e `dim_data`.
 # MAGIC - `fato_pedidos` (grão: pedido) e `fato_itens_pedido` (grão: item).
-# MAGIC - `agg_entregas` (grão: UF × dia da entrega).
-# MAGIC - Consultas de exemplo para as perguntas 2 a 5.
+# MAGIC - `agg_entregas` (grão: UF × dia da entrega) e `agg_vendas_diarias` (grão: dia do pedido).
+# MAGIC - Consultas de exemplo para as perguntas 1 a 5.
 # MAGIC
 # MAGIC Todas as datas de negócio usam o horário de Brasília. Dados pessoais (CPF, e-mail, telefone) não sobem para a Gold.
 
@@ -241,13 +241,72 @@
 # COMMAND ----------
 
 # MAGIC %md
+# MAGIC ## agg_vendas_diarias
+# MAGIC
+# MAGIC Uma linha por dia, do primeiro ao último dia com pedido, inclusive dias sem pedidos (com zeros), para que séries e médias diárias não pulem dias. O dia é a data do pedido, em Brasília.
+# MAGIC
+# MAGIC Cada pedido entra em exatamente uma situação, de forma explícita:
+# MAGIC
+# MAGIC | Situação | Coluna | Entra no faturamento? |
+# MAGIC |---|---|---|
+# MAGIC | Faturado (pago, enviado ou entregue) | `pedidos_faturados` | Sim |
+# MAGIC | Aguardando pagamento | `pedidos_aguardando_pagamento` | Não |
+# MAGIC | Cancelado | `pedidos_cancelados` e `valor_cancelado` | Não |
+# MAGIC | Excluído na origem (soft delete) | `pedidos_excluidos` | Não, e fica fora de `pedidos_realizados` |
+# MAGIC
+# MAGIC `pedidos_realizados` = faturados + aguardando pagamento + cancelados. O faturamento é o `valor_total` (produtos + frete) dos pedidos faturados, também separado em `faturamento_produtos` e `faturamento_frete`.
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC create or replace table ecommerce.gold.agg_vendas_diarias
+# MAGIC comment 'Vendas por dia do pedido: faturamento e quantidade de pedidos, com cancelados, pendentes e excluídos separados.'
+# MAGIC as
+# MAGIC with por_dia as (
+# MAGIC     select
+# MAGIC         data_pedido                                                          as data,
+# MAGIC         count_if(not excluido)                                               as pedidos_realizados,
+# MAGIC         count_if(faturado)                                                   as pedidos_faturados,
+# MAGIC         sum(case when faturado then valor_total else 0 end)                  as faturamento,
+# MAGIC         sum(case when faturado then valor_produtos else 0 end)               as faturamento_produtos,
+# MAGIC         sum(case when faturado then valor_frete else 0 end)                  as faturamento_frete,
+# MAGIC         count_if(status = 'aguardando_pagamento' and not excluido)           as pedidos_aguardando_pagamento,
+# MAGIC         count_if(status = 'cancelado' and not excluido)                      as pedidos_cancelados,
+# MAGIC         sum(case when status = 'cancelado' and not excluido then valor_total else 0 end) as valor_cancelado,
+# MAGIC         count_if(excluido)                                                   as pedidos_excluidos
+# MAGIC     from ecommerce.gold.fato_pedidos
+# MAGIC     group by data_pedido
+# MAGIC ),
+# MAGIC calendario as (
+# MAGIC     select data
+# MAGIC     from ecommerce.gold.dim_data
+# MAGIC     where data between (select min(data) from por_dia) and (select max(data) from por_dia)
+# MAGIC )
+# MAGIC select
+# MAGIC     c.data,
+# MAGIC     coalesce(v.pedidos_realizados, 0)            as pedidos_realizados,
+# MAGIC     coalesce(v.pedidos_faturados, 0)             as pedidos_faturados,
+# MAGIC     coalesce(v.faturamento, 0)                   as faturamento,
+# MAGIC     coalesce(v.faturamento_produtos, 0)          as faturamento_produtos,
+# MAGIC     coalesce(v.faturamento_frete, 0)             as faturamento_frete,
+# MAGIC     coalesce(v.pedidos_aguardando_pagamento, 0)  as pedidos_aguardando_pagamento,
+# MAGIC     coalesce(v.pedidos_cancelados, 0)            as pedidos_cancelados,
+# MAGIC     coalesce(v.valor_cancelado, 0)               as valor_cancelado,
+# MAGIC     coalesce(v.pedidos_excluidos, 0)             as pedidos_excluidos
+# MAGIC from calendario c
+# MAGIC left join por_dia v on v.data = c.data
+
+# COMMAND ----------
+
+# MAGIC %md
 # MAGIC ## Conferências
 # MAGIC
 # MAGIC O notebook falha com erro se:
 # MAGIC - `fato_pedidos` não tiver exatamente um registro por pedido da Silver;
 # MAGIC - `fato_itens_pedido` perder itens ativos da Silver;
 # MAGIC - algum fato apontar para cliente, produto ou data fora das dimensões;
-# MAGIC - a soma de `agg_entregas` não bater com as entregas concluídas de `fato_pedidos`.
+# MAGIC - a soma de `agg_entregas` não bater com as entregas concluídas de `fato_pedidos`;
+# MAGIC - `agg_vendas_diarias` não tiver um dia por linha, ou seus totais (faturamento, faturados, cancelados, pendentes e excluídos) não baterem com `fato_pedidos`.
 
 # COMMAND ----------
 
@@ -282,12 +341,69 @@ checks = {
         "select (select sum(entregas) from ecommerce.gold.agg_entregas)"
         " = (select count(*) from ecommerce.gold.fato_pedidos where data_entrega is not null and not excluido)"
     ),
+    "agg_vendas_diarias: um dia por linha, sem buracos": scalar(
+        "select count(*) = count(distinct data) and count(*) = datediff(max(data), min(data)) + 1"
+        " from ecommerce.gold.agg_vendas_diarias"
+    ),
+    "agg_vendas_diarias: faturamento = fato_pedidos": scalar(
+        "select (select sum(faturamento) from ecommerce.gold.agg_vendas_diarias)"
+        " = (select sum(valor_total) from ecommerce.gold.fato_pedidos where faturado)"
+    ),
+    "agg_vendas_diarias: contagens = fato_pedidos": scalar(
+        "select a.faturados = f.faturados and a.aguardando = f.aguardando and a.cancelados = f.cancelados"
+        " and a.excluidos = f.excluidos and a.realizados + a.excluidos = f.total"
+        " from (select sum(pedidos_faturados) faturados, sum(pedidos_aguardando_pagamento) aguardando,"
+        "       sum(pedidos_cancelados) cancelados, sum(pedidos_excluidos) excluidos, sum(pedidos_realizados) realizados"
+        "       from ecommerce.gold.agg_vendas_diarias) a"
+        " cross join (select count_if(faturado) faturados,"
+        "       count_if(status = 'aguardando_pagamento' and not excluido) aguardando,"
+        "       count_if(status = 'cancelado' and not excluido) cancelados,"
+        "       count_if(excluido) excluidos, count(*) total from ecommerce.gold.fato_pedidos) f"
+    ),
+    "agg_vendas_diarias: realizados = faturados + aguardando + cancelados": scalar(
+        "select count(*) = 0 from ecommerce.gold.agg_vendas_diarias"
+        " where pedidos_realizados <> pedidos_faturados + pedidos_aguardando_pagamento + pedidos_cancelados"
+    ),
 }
 
 for name, passed in checks.items():
     print(f"{'OK ' if passed else 'FALHOU'} {name}")
 failed = [name for name, passed in checks.items() if not passed]
 assert not failed, f"Conferências da Gold falharam: {failed}"
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## Pergunta 1 · Faturamento por dia e por mês
+# MAGIC
+# MAGIC Por mês, com a quantidade de pedidos faturados e o ticket médio do mês.
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select
+# MAGIC     d.ano_mes,
+# MAGIC     sum(v.pedidos_faturados)                                              as pedidos_faturados,
+# MAGIC     round(sum(v.faturamento), 2)                                          as faturamento,
+# MAGIC     round(sum(v.faturamento) / nullif(sum(v.pedidos_faturados), 0), 2)   as ticket_medio,
+# MAGIC     sum(v.pedidos_cancelados)                                             as pedidos_cancelados
+# MAGIC from ecommerce.gold.agg_vendas_diarias v
+# MAGIC join ecommerce.gold.dim_data d on d.data = v.data
+# MAGIC group by d.ano_mes
+# MAGIC order by d.ano_mes
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC Por dia, nos últimos 30 dias com dados.
+
+# COMMAND ----------
+
+# MAGIC %sql
+# MAGIC select data, pedidos_faturados, faturamento, pedidos_cancelados
+# MAGIC from ecommerce.gold.agg_vendas_diarias
+# MAGIC where data > (select max(data) from ecommerce.gold.agg_vendas_diarias) - interval 30 days
+# MAGIC order by data
 
 # COMMAND ----------
 

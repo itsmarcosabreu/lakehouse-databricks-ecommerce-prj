@@ -4,6 +4,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 
 | Termo | Definição |
 |---|---|
+| Agregação condicional | Agregação que conta ou soma só as linhas que atendem a uma condição, com `count_if` ou `sum(case when ... then ... else 0 end)`; permite várias medidas por situação em uma única passagem |
 | Append | Modo de escrita que acrescenta linhas à tabela sem alterar as existentes; usado pela Bronze, que guarda cada versão como chegou |
 | Carga completa | Leitura de todas as linhas da origem; a Bronze a faz na primeira execução, quando ainda não há watermark |
 | Carga incremental | Execução do gerador sobre dados já existentes: avança pedidos abertos, cria clientes e pedidos novos e altera o catálogo (`python -m generator incremental`) |
@@ -40,6 +41,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Soft delete | Exclusão lógica: a linha é marcada em `deleted_at` em vez de removida, e a mudança é capturada pela ingestão incremental |
 | SQL Warehouse | Recurso de compute do Databricks para consultas SQL; na Free Edition apenas o tamanho 2X-Small |
 | Tabela agregada | Tabela que resume um fato em um grão maior, com contagens e somas prontas para consulta; aqui, `agg_entregas` |
+| Tabela calendário | Tabela com um dia por linha, usada para garantir que séries não tenham buracos; a `agg_vendas_diarias` a obtém da `dim_data`, cortada entre o primeiro e o último dia com pedido, e junta as vendas com `left join` e `coalesce` |
 | Tabela gerenciada | Tabela cujos dados e metadados são administrados pelo Unity Catalog, que decide o local de armazenamento; criada com `saveAsTable` sem caminho |
 | TCP | *Transmission Control Protocol*: protocolo de conexão confiável sobre o qual o Postgres e o JDBC trafegam |
 | Ticket médio | Valor médio dos pedidos faturados (`avg(valor_total)`), calculado por UF na pergunta 2 |
