@@ -2,7 +2,7 @@
 
 AI/BI Dashboard sobre a camada Gold, com as 5 perguntas de negócio do projeto e filtros de período e UF.
 
-![Painel comercial da Galahu Store no AI/BI Dashboard](painel_comercial.png)
+![Painel comercial da Galahu Store no AI/BI Dashboard, página completa](painel_comercial_completo.png)
 
 ## Conteúdo
 
@@ -25,6 +25,7 @@ AI/BI Dashboard sobre a camada Gold, com as 5 perguntas de negócio do projeto e
 ## Arquivos
 
 - [`painel_comercial.lvdash.json`](painel_comercial.lvdash.json): definição do dashboard (datasets, widgets e tema), sem IDs de ambiente.
-- [`painel_comercial.png`](painel_comercial.png): captura do painel publicado, com dados fictícios.
+- [`painel_comercial_completo.png`](painel_comercial_completo.png): captura do painel publicado inteiro, com dados fictícios.
+- [`painel_comercial.png`](painel_comercial.png): captura da parte de cima do painel, usada no README principal.
 
 Para recriar e publicar o dashboard a partir da definição, veja [09 · Dashboard](../docs/aprendizado/09-dashboard.md#3-definição-versionada).
