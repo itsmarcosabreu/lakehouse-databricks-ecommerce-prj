@@ -1,0 +1,1059 @@
+{
+  "datasets": [
+    {
+      "name": "vendas_diarias",
+      "displayName": "Vendas diárias",
+      "queryLines": [
+        "select data, faturamento, pedidos_faturados, pedidos_cancelados\n",
+        "from agg_vendas_diarias\n",
+        "order by data\n"
+      ]
+    },
+    {
+      "name": "pedidos_faturados",
+      "displayName": "Pedidos faturados",
+      "queryLines": [
+        "select pedido_id, data_pedido, uf, valor_total\n",
+        "from fato_pedidos\n",
+        "where faturado\n"
+      ]
+    },
+    {
+      "name": "itens_vendidos",
+      "displayName": "Itens vendidos",
+      "queryLines": [
+        "select i.data_pedido, i.uf, i.categoria, p.nome as produto, i.quantidade, i.valor_item\n",
+        "from fato_itens_pedido i\n",
+        "join dim_produto p on p.produto_id = i.produto_id\n",
+        "where i.faturado\n"
+      ]
+    },
+    {
+      "name": "entregas",
+      "displayName": "Entregas",
+      "queryLines": [
+        "select data_entrega, uf, entregas, entregas_no_prazo, entregas_atrasadas, dias_atraso_total\n",
+        "from agg_entregas\n"
+      ],
+      "columns": [
+        {
+          "displayName": "Taxa de atraso",
+          "description": "Entregas atrasadas ÷ entregas concluídas",
+          "expression": "SUM(`entregas_atrasadas`) / SUM(`entregas`)"
+        }
+      ]
+    },
+    {
+      "name": "cancelamentos",
+      "displayName": "Cancelamentos",
+      "queryLines": [
+        "select pedido_id, data_pedido, uf, etapa_cancelamento\n",
+        "from fato_pedidos\n",
+        "where status = 'cancelado' and not excluido\n"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "visao_geral",
+      "displayName": "Visão geral",
+      "layout": [
+        {
+          "widget": {
+            "name": "logo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "![Galahu Store](https://raw.githubusercontent.com/itsmarcosabreu/lakehouse-databricks-ecommerce-prj/main/docs/imgs/galahu_logo_dashboard.png)"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "titulo",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Painel comercial\n",
+                "\n",
+                "Vendas, produtos e logística · camada Gold, atualizada pelo Job `pipeline_ecommerce`"
+              ]
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro-periodo",
+            "queries": [
+              {
+                "name": "vendas_diarias_data",
+                "query": {
+                  "datasetName": "vendas_diarias",
+                  "fields": [
+                    {
+                      "name": "data",
+                      "expression": "`data`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "pedidos_faturados_data_pedido",
+                "query": {
+                  "datasetName": "pedidos_faturados",
+                  "fields": [
+                    {
+                      "name": "data_pedido",
+                      "expression": "`data_pedido`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "itens_vendidos_data_pedido",
+                "query": {
+                  "datasetName": "itens_vendidos",
+                  "fields": [
+                    {
+                      "name": "data_pedido",
+                      "expression": "`data_pedido`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "entregas_data_entrega",
+                "query": {
+                  "datasetName": "entregas",
+                  "fields": [
+                    {
+                      "name": "data_entrega",
+                      "expression": "`data_entrega`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "cancelamentos_data_pedido",
+                "query": {
+                  "datasetName": "cancelamentos",
+                  "fields": [
+                    {
+                      "name": "data_pedido",
+                      "expression": "`data_pedido`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "data",
+                    "displayName": "Período",
+                    "queryName": "vendas_diarias_data"
+                  },
+                  {
+                    "fieldName": "data_pedido",
+                    "displayName": "Período",
+                    "queryName": "pedidos_faturados_data_pedido"
+                  },
+                  {
+                    "fieldName": "data_pedido",
+                    "displayName": "Período",
+                    "queryName": "itens_vendidos_data_pedido"
+                  },
+                  {
+                    "fieldName": "data_entrega",
+                    "displayName": "Período",
+                    "queryName": "entregas_data_entrega"
+                  },
+                  {
+                    "fieldName": "data_pedido",
+                    "displayName": "Período",
+                    "queryName": "cancelamentos_data_pedido"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Período"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "filtro-uf",
+            "queries": [
+              {
+                "name": "pedidos_faturados_uf",
+                "query": {
+                  "datasetName": "pedidos_faturados",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`uf`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "itens_vendidos_uf",
+                "query": {
+                  "datasetName": "itens_vendidos",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`uf`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "entregas_uf",
+                "query": {
+                  "datasetName": "entregas",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`uf`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "cancelamentos_uf",
+                "query": {
+                  "datasetName": "cancelamentos",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`uf`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "uf",
+                    "displayName": "UF",
+                    "queryName": "pedidos_faturados_uf"
+                  },
+                  {
+                    "fieldName": "uf",
+                    "displayName": "UF",
+                    "queryName": "itens_vendidos_uf"
+                  },
+                  {
+                    "fieldName": "uf",
+                    "displayName": "UF",
+                    "queryName": "entregas_uf"
+                  },
+                  {
+                    "fieldName": "uf",
+                    "displayName": "UF",
+                    "queryName": "cancelamentos_uf"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "UF"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-faturamento",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "pedidos_faturados",
+                  "fields": [
+                    {
+                      "name": "sum(valor_total)",
+                      "expression": "SUM(`valor_total`)"
+                    },
+                    {
+                      "name": "monthly(data_pedido)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `data_pedido`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(valor_total)",
+                  "displayName": "Faturamento",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "period": {
+                  "fieldName": "monthly(data_pedido)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Faturamento",
+                "showDescription": true,
+                "description": "Soma do valor total dos pedidos faturados"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-pedidos",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "pedidos_faturados",
+                  "fields": [
+                    {
+                      "name": "count(pedido_id)",
+                      "expression": "COUNT(`pedido_id`)"
+                    },
+                    {
+                      "name": "monthly(data_pedido)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `data_pedido`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(pedido_id)",
+                  "displayName": "Pedidos faturados",
+                  "format": {
+                    "type": "number",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                },
+                "period": {
+                  "fieldName": "monthly(data_pedido)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Pedidos faturados",
+                "showDescription": true,
+                "description": "Pagos, enviados ou entregues"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-ticket",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "pedidos_faturados",
+                  "fields": [
+                    {
+                      "name": "avg(valor_total)",
+                      "expression": "AVG(`valor_total`)"
+                    },
+                    {
+                      "name": "monthly(data_pedido)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `data_pedido`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(valor_total)",
+                  "displayName": "Ticket médio",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    }
+                  }
+                },
+                "period": {
+                  "fieldName": "monthly(data_pedido)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ticket médio",
+                "showDescription": true,
+                "description": "Faturamento ÷ pedidos faturados"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi-atraso",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "entregas",
+                  "fields": [
+                    {
+                      "name": "measure(Taxa de atraso)",
+                      "expression": "MEASURE(`Taxa de atraso`)"
+                    },
+                    {
+                      "name": "monthly(data_entrega)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `data_entrega`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(Taxa de atraso)",
+                  "displayName": "Entregas atrasadas",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                },
+                "period": {
+                  "fieldName": "monthly(data_entrega)"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Entregas atrasadas",
+                "showDescription": true,
+                "description": "% das entregas concluídas após a data prevista"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "secao-vendas",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Vendas"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "p1-faturamento-mes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "vendas_diarias",
+                  "fields": [
+                    {
+                      "name": "monthly(data)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `data`)"
+                    },
+                    {
+                      "name": "sum(faturamento)",
+                      "expression": "SUM(`faturamento`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(data)",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Mês"
+                },
+                "y": {
+                  "fieldName": "sum(faturamento)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Faturamento",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Faturamento por mês",
+                "showDescription": true,
+                "description": "Total da loja (agg_vendas_diarias); não muda com o filtro de UF"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p5-cancelamentos-etapa",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cancelamentos",
+                  "fields": [
+                    {
+                      "name": "etapa_cancelamento",
+                      "expression": "`etapa_cancelamento`"
+                    },
+                    {
+                      "name": "count(pedido_id)",
+                      "expression": "COUNT(`pedido_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "count(pedido_id)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Pedidos cancelados"
+                },
+                "color": {
+                  "fieldName": "etapa_cancelamento",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "aguardando_pagamento",
+                        "color": "#12B8C4"
+                      },
+                      {
+                        "value": "pago",
+                        "color": "#FFA600"
+                      },
+                      {
+                        "value": "enviado",
+                        "color": "#A3B936"
+                      },
+                      {
+                        "value": "nao_identificada",
+                        "color": "#9AA8B2"
+                      }
+                    ]
+                  },
+                  "displayName": "Etapa"
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Etapa do cancelamento",
+                "showDescription": true,
+                "description": "Pedidos cancelados por etapa; nao_identificada = evidência na quarentena"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 6,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "p2-ticket-uf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "pedidos_faturados",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`uf`"
+                    },
+                    {
+                      "name": "avg(valor_total)",
+                      "expression": "AVG(`valor_total`)"
+                    },
+                    {
+                      "name": "count(pedido_id)",
+                      "expression": "COUNT(`pedido_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "uf",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  },
+                  "displayName": "UF"
+                },
+                "y": {
+                  "fieldName": "avg(valor_total)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Ticket médio",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "count(pedido_id)",
+                    "displayName": "Pedidos faturados"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ticket médio por UF",
+                "showDescription": true,
+                "description": "UFs com poucos pedidos têm média instável (veja a quantidade no tooltip)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "secao-produtos",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Produtos"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "p3-categorias",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "itens_vendidos",
+                  "fields": [
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "sum(valor_item)",
+                      "expression": "SUM(`valor_item`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(valor_item)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Faturamento",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "categoria",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  },
+                  "displayName": "Categoria"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Categorias mais vendidas",
+                "showDescription": true,
+                "description": "Valor dos itens de pedidos faturados"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 19,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "p3-produtos",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "itens_vendidos",
+                  "fields": [
+                    {
+                      "name": "produto",
+                      "expression": "`produto`"
+                    },
+                    {
+                      "name": "categoria",
+                      "expression": "`categoria`"
+                    },
+                    {
+                      "name": "sum(quantidade)",
+                      "expression": "SUM(`quantidade`)"
+                    },
+                    {
+                      "name": "sum(valor_item)",
+                      "expression": "SUM(`valor_item`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "produto",
+                    "displayName": "Produto"
+                  },
+                  {
+                    "fieldName": "categoria",
+                    "displayName": "Categoria"
+                  },
+                  {
+                    "fieldName": "sum(quantidade)",
+                    "displayName": "Unidades"
+                  },
+                  {
+                    "fieldName": "sum(valor_item)",
+                    "displayName": "Faturamento",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "BRL",
+                      "decimalPlaces": {
+                        "type": "exact",
+                        "places": 2
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Produtos mais vendidos",
+                "showDescription": true,
+                "description": "Clique no cabeçalho Faturamento ou Unidades para ordenar"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 19,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "secao-logistica",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Logística"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 12,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "p4-entregas-uf",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "entregas",
+                  "fields": [
+                    {
+                      "name": "uf",
+                      "expression": "`uf`"
+                    },
+                    {
+                      "name": "sum(entregas_no_prazo)",
+                      "expression": "SUM(`entregas_no_prazo`)"
+                    },
+                    {
+                      "name": "sum(entregas_atrasadas)",
+                      "expression": "SUM(`entregas_atrasadas`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "uf",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  },
+                  "displayName": "UF"
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "sum(entregas_no_prazo)",
+                      "displayName": "No prazo"
+                    },
+                    {
+                      "fieldName": "sum(entregas_atrasadas)",
+                      "displayName": "Atrasadas"
+                    }
+                  ]
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Entregas no prazo e atrasadas por UF",
+                "showDescription": true,
+                "description": "Entregas concluídas, pela data da entrega"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 27,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F3F6F8",
+        "dark": "#141B20"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#1C252C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#1C252C"
+      },
+      "fontColor": {
+        "light": "#1B2A33",
+        "dark": "#E8EEF2"
+      },
+      "selectionColor": {
+        "light": "#12B8C4",
+        "dark": "#5FDDE5"
+      },
+      "visualizationColors": [
+        "#12B8C4",
+        "#FFA600",
+        "#A3B936",
+        "#1D4E63",
+        "#FF7A59",
+        "#7FD8DE",
+        "#FFD27A",
+        "#D4E08A"
+      ],
+      "widgetHeaderAlignment": "LEFT",
+      "fontFamily": "Inter",
+      "widgetCornerRadius": 12
+    }
+  }
+}

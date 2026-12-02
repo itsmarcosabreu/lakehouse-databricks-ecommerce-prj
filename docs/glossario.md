@@ -5,12 +5,15 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Termo | Definição |
 |---|---|
 | Agregação condicional | Agregação que conta ou soma só as linhas que atendem a uma condição, com `count_if` ou `sum(case when ... then ... else 0 end)`; permite várias medidas por situação em uma única passagem |
+| AI/BI Dashboard | Recurso de dashboards do Databricks, com datasets em SQL, widgets e filtros; aqui, "Galahu Store · Painel comercial", criado pela CLI (`lakeview`) sobre a Gold |
 | Append | Modo de escrita que acrescenta linhas à tabela sem alterar as existentes; usado pela Bronze, que guarda cada versão como chegou |
 | Carga completa | Leitura de todas as linhas da origem; a Bronze a faz na primeira execução, quando ainda não há watermark |
 | Carga incremental | Execução do gerador sobre dados já existentes: avança pedidos abertos, cria clientes e pedidos novos e altera o catálogo (`python -m generator incremental`) |
 | Catálogo | Primeiro nível do namespace de três níveis do Unity Catalog (`catálogo.schema.tabela`); aqui, `ecommerce` |
 | CLI | *Command-Line Interface*: programa operado por comandos no terminal (aqui: Databricks CLI, Supabase CLI, GitHub CLI) |
 | Coluna de controle | Coluna de metadados adicionada pela ingestão, fora do modelo de negócio; na Bronze, `_ingerido_em` e `_tabela_origem` |
+| Credenciais embutidas | Opção de publicação do dashboard (`--embed-credentials`) em que as consultas rodam com as credenciais de quem publicou, e quem o abre não precisa de acesso direto às tabelas |
+| Dataset (dashboard) | Consulta SQL que alimenta os widgets de um dashboard; aqui, 5 datasets sobre a Gold, em grão de pedido, item ou dia, para que os filtros recortem antes da agregação |
 | Deduplicação | Manter uma única linha por chave; a Silver mantém a versão de maior `updated_at`, com desempate por `_ingerido_em` |
 | Default Storage | Armazenamento gerenciado pelo Databricks usado pelos catálogos quando o metastore não tem storage root, como na Free Edition; o `CREATE CATALOG` em SQL serverless sem local cria o catálogo nele |
 | Delta Lake / tabela Delta | Formato de armazenamento de tabelas do Databricks, com transações ACID e histórico de versões (`describe history`); formato das tabelas do medalhão |
