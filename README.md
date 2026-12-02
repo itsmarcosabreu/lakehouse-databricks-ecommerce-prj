@@ -84,7 +84,7 @@ flowchart LR
 
 O processo completo, com o que cada agente conferiu e os problemas reais do fluxo, está em [11 · Desenvolvimento com Claude Code](docs/aprendizado/11-desenvolvimento-com-claude-code.md).
 
-## Formação / Certificações
+## Base de estudo
 
 | Curso | Instituição | Onde aparece no projeto |
 |---|---|---|
