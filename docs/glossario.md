@@ -14,13 +14,17 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Default Storage | Armazenamento gerenciado pelo Databricks usado pelos catálogos quando o metastore não tem storage root, como na Free Edition; o `CREATE CATALOG` em SQL serverless sem local cria o catálogo nele |
 | Delta Lake / tabela Delta | Formato de armazenamento de tabelas do Databricks, com transações ACID e histórico de versões (`describe history`); formato das tabelas do medalhão |
 | devDependency | Dependência do `package.json` usada apenas no desenvolvimento; instalada com `npm install <pacote> --save-dev` |
+| Dimensão | Tabela do modelo estrela com os atributos descritivos usados para filtrar e agrupar os fatos (cliente, produto, data); aqui guarda o valor atual de cada registro |
 | DNS | *Domain Name System*: serviço que traduz o nome de um host em endereço IP |
 | Execution Policy | Política do PowerShell que controla a execução de scripts `.ps1`; o padrão `Restricted` bloqueia todos |
+| Fato | Tabela do modelo estrela com os eventos de negócio e suas medidas, ligada às dimensões por chaves; aqui, `fato_pedidos` e `fato_itens_pedido` |
 | Free Edition | Edição gratuita e sem prazo do Databricks, com compute serverless e limites de uso e de acesso de saída à internet |
+| Grão | O que representa uma linha de uma tabela de fatos ou agregada (por exemplo, um pedido, um item, ou UF × dia da entrega); definido antes das colunas |
 | Integridade referencial | Garantia de que toda chave estrangeira aponta para um registro existente; a origem não a impõe, e a Silver a verifica e a auditoria a confere |
 | JDBC | *Java Database Connectivity*: interface padrão para acessar bancos relacionais; o Spark a usa (`spark.read.format("jdbc")`) para ler o Postgres do Supabase |
 | MERGE (upsert) | Comando SQL que, em uma única transação, insere chaves novas, atualiza as existentes e pode excluir as ausentes da origem; aplica a Silver e a quarentena |
 | Migration | Arquivo SQL versionado que altera o schema do banco; aplicado com `npx supabase db push` |
+| Modelo estrela | Modelo dimensional em que tabelas de fatos, no centro, se ligam a dimensões ao redor; é o modelo da camada Gold |
 | OAuth | Protocolo de autorização em que o login é feito pelo navegador e a CLI recebe um token temporário, sem guardar senha ou token fixo em arquivo |
 | OLTP | *Online Transaction Processing*: banco de dados do sistema operacional (vendas, cadastros), otimizado para muitas escritas pequenas. Aqui, o Supabase |
 | Pooler (Supabase) | Intermediário de conexões do Postgres no Supabase. Porta 5432: session pooler; porta 6543: transaction pooler |
@@ -35,8 +39,10 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Serverless | Compute gerenciado pelo provedor, sem provisionar clusters; na Free Edition roda notebooks e consultas |
 | Soft delete | Exclusão lógica: a linha é marcada em `deleted_at` em vez de removida, e a mudança é capturada pela ingestão incremental |
 | SQL Warehouse | Recurso de compute do Databricks para consultas SQL; na Free Edition apenas o tamanho 2X-Small |
+| Tabela agregada | Tabela que resume um fato em um grão maior, com contagens e somas prontas para consulta; aqui, `agg_entregas` |
 | Tabela gerenciada | Tabela cujos dados e metadados são administrados pelo Unity Catalog, que decide o local de armazenamento; criada com `saveAsTable` sem caminho |
 | TCP | *Transmission Control Protocol*: protocolo de conexão confiável sobre o qual o Postgres e o JDBC trafegam |
+| Ticket médio | Valor médio dos pedidos faturados (`avg(valor_total)`), calculado por UF na pergunta 2 |
 | Trigger | Função executada automaticamente pelo banco em eventos de INSERT ou UPDATE; aqui, `definir_updated_at` força `updated_at = now()` |
 | Unity Catalog | Camada de governança do Databricks que organiza dados em catálogo, schema e tabela e centraliza permissões e metadados |
 | uv | Gerenciador de pacotes e de versões do Python; fixa a versão com `uv python pin` e instala dependências com `uv sync` |
