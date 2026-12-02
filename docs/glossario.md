@@ -12,6 +12,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Catálogo | Primeiro nível do namespace de três níveis do Unity Catalog (`catálogo.schema.tabela`); aqui, `ecommerce` |
 | CLI | *Command-Line Interface*: programa operado por comandos no terminal (aqui: Databricks CLI, Supabase CLI, GitHub CLI) |
 | Coluna de controle | Coluna de metadados adicionada pela ingestão, fora do modelo de negócio; na Bronze, `_ingerido_em` e `_tabela_origem` |
+| Consulta SQL de exemplo (Genie) | Par pergunta e SQL cadastrado no espaço (`example_question_sqls`) que serve de referência para o Genie; SQL escrito como texto na instrução não tem esse efeito |
 | Credenciais embutidas | Opção de publicação do dashboard (`--embed-credentials`) em que as consultas rodam com as credenciais de quem publicou, e quem o abre não precisa de acesso direto às tabelas |
 | Dataset (dashboard) | Consulta SQL que alimenta os widgets de um dashboard; aqui, 5 datasets sobre a Gold, em grão de pedido, item ou dia, para que os filtros recortem antes da agregação |
 | Deduplicação | Manter uma única linha por chave; a Silver mantém a versão de maior `updated_at`, com desempate por `_ingerido_em` |
@@ -24,13 +25,16 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Execution Policy | Política do PowerShell que controla a execução de scripts `.ps1`; o padrão `Restricted` bloqueia todos |
 | Fato | Tabela do modelo estrela com os eventos de negócio e suas medidas, ligada às dimensões por chaves; aqui, `fato_pedidos` e `fato_itens_pedido` |
 | Free Edition | Edição gratuita e sem prazo do Databricks, com compute serverless e limites de uso e de acesso de saída à internet |
+| Genie (espaço Genie) | Recurso do Databricks que responde perguntas em linguagem natural gerando e executando SQL sobre tabelas do Unity Catalog; aqui, o espaço "Galahu Store - Agent", sobre as 7 tabelas da Gold |
 | Grão | O que representa uma linha de uma tabela de fatos ou agregada (por exemplo, um pedido, um item, ou UF × dia da entrega); definido antes das colunas |
+| Instrução de texto (Genie) | Orientação em texto (`text_instructions`) com as regras de negócio que o Genie segue ao gerar SQL; o espaço aceita no máximo 1 item. Diferente da descrição, que é exibida aos usuários |
 | Integridade referencial | Garantia de que toda chave estrangeira aponta para um registro existente; a origem não a impõe, e a Silver a verifica e a auditoria a confere |
 | JDBC | *Java Database Connectivity*: interface padrão para acessar bancos relacionais; o Spark a usa (`spark.read.format("jdbc")`) para ler o Postgres do Supabase |
 | Job (Databricks) | Recurso de orquestração do Databricks que executa tarefas em uma ordem definida; aqui, `pipeline_ecommerce`, definido em `jobs/pipeline_ecommerce.json` e criado pela CLI |
 | MERGE (upsert) | Comando SQL que, em uma única transação, insere chaves novas, atualiza as existentes e pode excluir as ausentes da origem; aplica a Silver e a quarentena |
 | Migration | Arquivo SQL versionado que altera o schema do banco; aplicado com `npx supabase db push` |
 | Modelo estrela | Modelo dimensional em que tabelas de fatos, no centro, se ligam a dimensões ao redor; é o modelo da camada Gold |
+| Modo ANSI / DIVIDE_BY_ZERO | Modo do Spark SQL em que operações inválidas geram erro em vez de `NULL`; a divisão por zero falha com `DIVIDE_BY_ZERO`, mesmo que o grupo seja filtrado depois por `HAVING` |
 | OAuth | Protocolo de autorização em que o login é feito pelo navegador e a CLI recebe um token temporário, sem guardar senha ou token fixo em arquivo |
 | OLTP | *Online Transaction Processing*: banco de dados do sistema operacional (vendas, cadastros), otimizado para muitas escritas pequenas. Aqui, o Supabase |
 | Pooler (Supabase) | Intermediário de conexões do Postgres no Supabase. Porta 5432: session pooler; porta 6543: transaction pooler |
@@ -53,6 +57,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Temp view | View temporária (`create or replace temp view`) que existe só durante a sessão do notebook e não grava dados; a auditoria a usa para reunir as checagens sem criar tabelas |
 | Ticket médio | Valor médio dos pedidos faturados (`avg(valor_total)`), calculado por UF na pergunta 2 |
 | Trigger | Função executada automaticamente pelo banco em eventos de INSERT ou UPDATE; aqui, `definir_updated_at` força `updated_at = now()` |
+| try_divide | Função SQL que divide a por b e devolve `NULL` quando b é zero, em vez de gerar erro no modo ANSI; alternativa: `a / nullif(b, 0)` |
 | Unity Catalog | Camada de governança do Databricks que organiza dados em catálogo, schema e tabela e centraliza permissões e metadados |
 | uv | Gerenciador de pacotes e de versões do Python; fixa a versão com `uv python pin` e instala dependências com `uv sync` |
 | Watermark | Marca do maior `updated_at` já ingerido; a leitura incremental traz apenas linhas acima dela |
