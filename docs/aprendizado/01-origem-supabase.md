@@ -2,7 +2,7 @@
 
 ## Contexto
 
-A Etapa 1 (ticket #3) entrega a fonte OLTP do pipeline e comprova que o Databricks consegue lê-la com autenticação. Sem as tabelas de origem e sem credenciais seguras no workspace, a camada Bronze (`01_bronze`) não tem o que ingerir.
+A Etapa 1 (ticket #3) entrega a fonte OLTP do pipeline e comprova que o Databricks consegue lê-la com autenticação. Sem as tabelas de origem e sem credenciais seguras no workspace, a camada Bronze (`01_bronze`) não tem o que ingerir, pois ainda não foi executado o script para gerar os dados para dentro do Supabase.
 
 Entregas da etapa:
 

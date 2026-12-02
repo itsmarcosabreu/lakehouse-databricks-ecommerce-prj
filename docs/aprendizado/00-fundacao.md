@@ -2,7 +2,7 @@
 
 ## Contexto
 
-A Etapa 0 prepara o ambiente de desenvolvimento e valida a premissa técnica de todo o pipeline: o compute serverless do Databricks precisa alcançar, pela rede, o Postgres (Supabase) que serve como fonte OLTP. Sem essa premissa, a ingestão via JDBC planejada para o notebook `01_bronze` não funciona.
+A Etapa 0 prepara o ambiente de desenvolvimento e faz a validação tecnica do pipeline: o compute serverless do Databricks precisa se conectar com o Postgres (Supabase) que serve como fonte OLTP. Sem essa premissa, a ingestão via JDBC planejada para o notebook `01_bronze` não funciona.
 
 Entregas da etapa:
 
@@ -116,6 +116,14 @@ Conclusões:
 - A rede está liberada e a ingestão via JDBC no `01_bronze` é viável.
 - O controle `wikipedia.org`, relatado como bloqueado em relatos da comunidade de fevereiro de 2026, conectou. A restrição de saída documentada da Free Edition não bloqueou os hosts testados neste workspace. Esse comportamento deve ser validado empiricamente, pois pode mudar.
 - O teste cobre apenas DNS e TCP. A autenticação e a leitura JDBC reais ficam para a Etapa 1.
+
+## Problemas encontrados
+
+### `npx` bloqueado no PowerShell
+
+- **Erro:** `npx supabase init` falhou com a mensagem de que `npx.ps1` não pode ser carregado porque a execução de scripts está desabilitada.
+- **Causa:** no PowerShell, `npx` executa o script `npx.ps1`, e a política de execução padrão do Windows (`Restricted`) bloqueia scripts `.ps1`.
+- **Solução:** usar `npx.cmd supabase ...`, que não é script do PowerShell, sem alterar a política de execução.
 
 ## Referências
 

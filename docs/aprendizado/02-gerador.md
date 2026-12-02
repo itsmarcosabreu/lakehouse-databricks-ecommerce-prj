@@ -1,8 +1,8 @@
-# 02 · Gerador de dados
+# 02 · Gerador de dados (Faker)
 
 ## Contexto
 
-A Etapa 2 (ticket #4) entrega o gerador de dados fictícios da Galahu Store. Ele popula as 8 tabelas de origem criadas na Etapa 1 e simula a operação contínua da loja, o que dá à camada Bronze dados reais para ingerir, incluindo mudanças ao longo do tempo (novos pedidos, avanço de status, produtos descontinuados e reajustes de preço). O gerador também injeta registros inválidos de forma intencional, porque a origem não tem FKs nem CHECKs: a validação e a quarentena acontecem na Silver.
+A Etapa 2 (ticket #4) entrega o gerador de dados fictícios da Galahu Store. Ele popula as 8 tabelas de origem criadas na Etapa 1 e simula a operação contínua da loja, assim, disponibiliza para a camada Bronze dados reais para ingerir, incluindo mudanças ao longo do tempo (novos pedidos, avanço de status, produtos descontinuados e reajustes de preço). O gerador também injeta registros inválidos de forma intencional, porque a origem não tem FKs nem CHECKs: a validação e a quarentena acontecem na Silver.
 
 Entregas da etapa:
 
@@ -123,9 +123,7 @@ Parâmetros padrão:
 
 ## Problemas encontrados
 
-Nenhum erro ocorreu na execução. Observação:
-
-- No terminal Git Bash, a saída de `--help` mostra os acentos corrompidos (codificação do console). No PowerShell, a saída é normal. A causa é do terminal, e não do gerador.
+Nenhum erro ocorreu na execução. 
 
 ## Resultado
 

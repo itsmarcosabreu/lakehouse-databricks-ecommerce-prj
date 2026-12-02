@@ -10,7 +10,10 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Carga completa | Leitura de todas as linhas da origem; a Bronze a faz na primeira execução, quando ainda não há watermark |
 | Carga incremental | Execução do gerador sobre dados já existentes: avança pedidos abertos, cria clientes e pedidos novos e altera o catálogo (`python -m generator incremental`) |
 | Catálogo | Primeiro nível do namespace de três níveis do Unity Catalog (`catálogo.schema.tabela`); aqui, `ecommerce` |
+| Claude Code | Assistente de programação da Anthropic que trabalha no terminal; aqui, usado em todo o desenvolvimento, com skills, subagentes e o plugin da Databricks |
+| CLAUDE.md | Arquivo de instruções do projeto que o Claude Code lê em toda sessão: contexto, decisões de arquitetura, convenções, segurança e fluxo de trabalho |
 | CLI | *Command-Line Interface*: programa operado por comandos no terminal (aqui: Databricks CLI, Supabase CLI, GitHub CLI) |
+| Code review | Revisão do código antes do commit; aqui, com a skill `/code-review`, que classifica os achados como *important* ou *nit* |
 | Coluna de controle | Coluna de metadados adicionada pela ingestão, fora do modelo de negócio; na Bronze, `_ingerido_em` e `_tabela_origem` |
 | Consulta SQL de exemplo (Genie) | Par pergunta e SQL cadastrado no espaço (`example_question_sqls`) que serve de referência para o Genie; SQL escrito como texto na instrução não tem esse efeito |
 | Credenciais embutidas | Opção de publicação do dashboard (`--embed-credentials`) em que as consultas rodam com as credenciais de quem publicou, e quem o abre não precisa de acesso direto às tabelas |
@@ -31,12 +34,15 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Integridade referencial | Garantia de que toda chave estrangeira aponta para um registro existente; a origem não a impõe, e a Silver a verifica e a auditoria a confere |
 | JDBC | *Java Database Connectivity*: interface padrão para acessar bancos relacionais; o Spark a usa (`spark.read.format("jdbc")`) para ler o Postgres do Supabase |
 | Job (Databricks) | Recurso de orquestração do Databricks que executa tarefas em uma ordem definida; aqui, `pipeline_ecommerce`, definido em `jobs/pipeline_ecommerce.json` e criado pela CLI |
+| Label de triagem | Label do GitHub que indica quem executa o ticket: `ready-for-agent` (o assistente implementa) ou `ready-for-human` (implementação manual) |
+| MCP | *Model Context Protocol*: protocolo que conecta o assistente a serviços externos; aqui, o MCP do Supabase, usado para conferir dados na origem |
 | MERGE (upsert) | Comando SQL que, em uma única transação, insere chaves novas, atualiza as existentes e pode excluir as ausentes da origem; aplica a Silver e a quarentena |
 | Migration | Arquivo SQL versionado que altera o schema do banco; aplicado com `npx supabase db push` |
 | Modelo estrela | Modelo dimensional em que tabelas de fatos, no centro, se ligam a dimensões ao redor; é o modelo da camada Gold |
 | Modo ANSI / DIVIDE_BY_ZERO | Modo do Spark SQL em que operações inválidas geram erro em vez de `NULL`; a divisão por zero falha com `DIVIDE_BY_ZERO`, mesmo que o grupo seja filtrado depois por `HAVING` |
 | OAuth | Protocolo de autorização em que o login é feito pelo navegador e a CLI recebe um token temporário, sem guardar senha ou token fixo em arquivo |
 | OLTP | *Online Transaction Processing*: banco de dados do sistema operacional (vendas, cadastros), otimizado para muitas escritas pequenas. Aqui, o Supabase |
+| Plugin (Claude Code) | Pacote de skills, agentes e configurações instalado no Claude Code; aqui, o plugin oficial da Databricks (`databricks aitools install`) |
 | Pooler (Supabase) | Intermediário de conexões do Postgres no Supabase. Porta 5432: session pooler; porta 6543: transaction pooler |
 | Profile (Databricks CLI) | Configuração nomeada de conexão com um workspace, salva em `~/.databrickscfg` |
 | Quarentena | Destino dos registros reprovados nas regras de validação da Silver, separados dos dados válidos para consulta e correção. É em cascata: o filho cujo pai foi rejeitado também vai para a quarentena, com o motivo `referencia_rejeitada` (distinto de `referencia_orfa`, pai inexistente) |
@@ -47,8 +53,11 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Secret scope | Coleção nomeada de segredos do Databricks, lida com `dbutils.secrets.get`; valores impressos aparecem como `[REDACTED]` |
 | Seed (carga inicial) | Primeira carga do gerador, com catálogo, clientes e pedidos dos últimos 180 dias; só roda com as tabelas vazias (`python -m generator seed`) |
 | Serverless | Compute gerenciado pelo provedor, sem provisionar clusters; na Free Edition roda notebooks e consultas |
+| Skill | Conjunto de instruções que o Claude Code carrega para um tipo de tarefa, chamado por `/nome` ou automaticamente; por exemplo `/to-spec`, `/implement` e `databricks-core` |
 | Soft delete | Exclusão lógica: a linha é marcada em `deleted_at` em vez de removida, e a mudança é capturada pela ingestão incremental |
+| Spec | Especificação do projeto (issue #2): problema, solução, histórias de usuário e decisões de implementação e de teste; gerada com `/to-spec` |
 | SQL Warehouse | Recurso de compute do Databricks para consultas SQL; na Free Edition apenas o tamanho 2X-Small |
+| Subagente | Agente com instruções, modelo e ferramentas próprios, chamado pela sessão principal para uma tarefa delimitada; aqui, `verificador` (Haiku) e `documentador` (Sonnet), em `.claude/agents/` |
 | Tabela agregada | Tabela que resume um fato em um grão maior, com contagens e somas prontas para consulta; aqui, `agg_entregas` |
 | Tabela calendário | Tabela com um dia por linha, usada para garantir que séries não tenham buracos; a `agg_vendas_diarias` a obtém da `dim_data`, cortada entre o primeiro e o último dia com pedido, e junta as vendas com `left join` e `coalesce` |
 | Tabela gerenciada | Tabela cujos dados e metadados são administrados pelo Unity Catalog, que decide o local de armazenamento; criada com `saveAsTable` sem caminho |
