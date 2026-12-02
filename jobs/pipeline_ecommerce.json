@@ -1,0 +1,27 @@
+{
+  "name": "pipeline_ecommerce",
+  "description": "Pipeline da Galahu Store: Bronze -> Silver -> Gold -> Auditoria, no compute serverless.",
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 3600,
+  "tasks": [
+    {
+      "task_key": "bronze",
+      "notebook_task": { "notebook_path": "/Shared/galahu-store/notebooks/01_bronze", "source": "WORKSPACE" }
+    },
+    {
+      "task_key": "silver",
+      "depends_on": [{ "task_key": "bronze" }],
+      "notebook_task": { "notebook_path": "/Shared/galahu-store/notebooks/02_silver", "source": "WORKSPACE" }
+    },
+    {
+      "task_key": "gold",
+      "depends_on": [{ "task_key": "silver" }],
+      "notebook_task": { "notebook_path": "/Shared/galahu-store/notebooks/03_gold", "source": "WORKSPACE" }
+    },
+    {
+      "task_key": "auditoria",
+      "depends_on": [{ "task_key": "gold" }],
+      "notebook_task": { "notebook_path": "/Shared/galahu-store/notebooks/04_auditoria", "source": "WORKSPACE" }
+    }
+  ]
+}

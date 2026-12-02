@@ -14,6 +14,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Deduplicação | Manter uma única linha por chave; a Silver mantém a versão de maior `updated_at`, com desempate por `_ingerido_em` |
 | Default Storage | Armazenamento gerenciado pelo Databricks usado pelos catálogos quando o metastore não tem storage root, como na Free Edition; o `CREATE CATALOG` em SQL serverless sem local cria o catálogo nele |
 | Delta Lake / tabela Delta | Formato de armazenamento de tabelas do Databricks, com transações ACID e histórico de versões (`describe history`); formato das tabelas do medalhão |
+| depends_on | Campo de uma tarefa do Job que lista as tarefas que devem terminar antes dela; com `run_if` padrão (`ALL_SUCCESS`), a tarefa só roda se todas tiveram sucesso |
 | devDependency | Dependência do `package.json` usada apenas no desenvolvimento; instalada com `npm install <pacote> --save-dev` |
 | Dimensão | Tabela do modelo estrela com os atributos descritivos usados para filtrar e agrupar os fatos (cliente, produto, data); aqui guarda o valor atual de cada registro |
 | DNS | *Domain Name System*: serviço que traduz o nome de um host em endereço IP |
@@ -23,6 +24,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Grão | O que representa uma linha de uma tabela de fatos ou agregada (por exemplo, um pedido, um item, ou UF × dia da entrega); definido antes das colunas |
 | Integridade referencial | Garantia de que toda chave estrangeira aponta para um registro existente; a origem não a impõe, e a Silver a verifica e a auditoria a confere |
 | JDBC | *Java Database Connectivity*: interface padrão para acessar bancos relacionais; o Spark a usa (`spark.read.format("jdbc")`) para ler o Postgres do Supabase |
+| Job (Databricks) | Recurso de orquestração do Databricks que executa tarefas em uma ordem definida; aqui, `pipeline_ecommerce`, definido em `jobs/pipeline_ecommerce.json` e criado pela CLI |
 | MERGE (upsert) | Comando SQL que, em uma única transação, insere chaves novas, atualiza as existentes e pode excluir as ausentes da origem; aplica a Silver e a quarentena |
 | Migration | Arquivo SQL versionado que altera o schema do banco; aplicado com `npx supabase db push` |
 | Modelo estrela | Modelo dimensional em que tabelas de fatos, no centro, se ligam a dimensões ao redor; é o modelo da camada Gold |
@@ -43,6 +45,7 @@ Termos técnicos usados no projeto, em ordem alfabética. Atualizado ao final de
 | Tabela agregada | Tabela que resume um fato em um grão maior, com contagens e somas prontas para consulta; aqui, `agg_entregas` |
 | Tabela calendário | Tabela com um dia por linha, usada para garantir que séries não tenham buracos; a `agg_vendas_diarias` a obtém da `dim_data`, cortada entre o primeiro e o último dia com pedido, e junta as vendas com `left join` e `coalesce` |
 | Tabela gerenciada | Tabela cujos dados e metadados são administrados pelo Unity Catalog, que decide o local de armazenamento; criada com `saveAsTable` sem caminho |
+| Tarefa (task) | Unidade de execução de um Job, identificada por `task_key`; aqui, uma tarefa de notebook por camada (bronze, silver, gold, auditoria) |
 | TCP | *Transmission Control Protocol*: protocolo de conexão confiável sobre o qual o Postgres e o JDBC trafegam |
 | Temp view | View temporária (`create or replace temp view`) que existe só durante a sessão do notebook e não grava dados; a auditoria a usa para reunir as checagens sem criar tabelas |
 | Ticket médio | Valor médio dos pedidos faturados (`avg(valor_total)`), calculado por UF na pergunta 2 |
