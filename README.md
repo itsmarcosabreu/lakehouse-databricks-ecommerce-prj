@@ -16,15 +16,15 @@ A Galahu Store tem um sistema que registra os clientes, pedidos, pagamentos e en
 
 ### Respostas
 
-Obtidas em 02/12/2026 na camada Gold e conferidas por SQL e pelo Genie:
+Obtidas em 02/12/2026 por SQL sobre a camada Gold. Os recortes por mês, UF, produto e etapa também foram conferidos no Genie:
 
 | Pergunta | Resposta |
 |---|---|
-| 1 · Faturamento | Novembro/2026 foi o maior mês: R$ 2.561.963,38 em 587 pedidos faturados. O melhor dia foi 30/11, com R$ 436.910,33 |
-| 2 · Ticket médio | Maior em RR (R$ 11.520,67, só 3 pedidos), seguido de TO (R$ 6.417,24) e MS (R$ 5.679,98) |
-| 3 · Mais vendidos | Placas de vídeo lideram em faturamento (R$ 2.001.824,70); o produto com mais unidades é o Crucial P3 800 (41) |
-| 4 · Atrasos | Entre as UFs com 20 entregas ou mais, PA tem a maior taxa de atraso (41,0%), seguida de PI (36,7%) e CE (31,1%) |
-| 5 · Cancelamentos | 65,1% dos cancelamentos acontecem antes do pagamento (`aguardando_pagamento`) |
+| 1 · Quanto faturamos por dia e por mês? | **R$ 5.880.559,96** em 1.354 pedidos faturados, de 04/06 a 02/12/2026: média de **R$ 32.310,77 por dia**. Por mês: jun R$ 372,6 mil · jul R$ 374,7 mil · ago R$ 564,7 mil · set R$ 700,3 mil · out R$ 1,28 mi · **nov R$ 2,56 mi** (maior mês; melhor dia 30/11, com R$ 436.910,33) · dez R$ 24,6 mil (2 dias) |
+| 2 · Qual o ticket médio, e como varia por estado? | **R$ 4.343,10** no geral. Por UF, vai de R$ 2.661,25 (AC) a R$ 11.520,67 (RR, só 3 pedidos); depois de RR vêm TO (R$ 6.417,24) e MS (R$ 5.679,98) |
+| 3 · Quais categorias e produtos mais vendem? | Categorias, por faturamento: **Placas de vídeo** (R$ 2.001.824,70), Processadores (R$ 652.632,42) e Placas-mãe (R$ 483.202,50). Produtos, por unidades: **Crucial P3 800** (41), Kingston Fury Beast 580 (37) e Noctua NH 570 (36) |
+| 4 · Quantos pedidos atrasam, e em quais estados? | **149 de 1.076** entregas concluídas atrasaram (**13,8%**), com média de 4,0 dias de atraso. Entre as UFs com 20 entregas ou mais, as maiores taxas são PA (41,0%), PI (36,7%) e CE (31,1%) |
+| 5 · Quantos pedidos são cancelados, e em que etapa? | **335 de 1.918** pedidos (**17,5%**). Por etapa: aguardando pagamento 218 (65,1%), pago 60 (17,9%), não identificada 30 (9,0%) e enviado 27 (8,1%) |
 
 ![Painel comercial da Galahu Store no AI/BI Dashboard](dashboards/painel_comercial.png)
 
