@@ -8,15 +8,15 @@ A Galahu Store tem um sistema que registra os clientes, pedidos, pagamentos e en
 
 ## Perguntas de negócio
 
-Retrato de 02/12/2026, com dados fictícios gerados pelo projeto e calculados por SQL na Gold:
+Retrato de 04/12/2026, com dados fictícios gerados pelo projeto e calculados por SQL na Gold:
 
 | Pergunta | Resposta | Tabela da Gold |
 |---|---|---|
-| 1 · Quanto faturamos por dia e por mês? | R$ 5,88 mi em 6 meses, média de R$ 32,3 mil/dia; pico em nov (R$ 2,56 mi) | `agg_vendas_diarias` (+ `dim_data`) |
-| 2 · Qual o ticket médio, e como varia por estado? | R$ 4.343,10; de R$ 2.661 (AC) a R$ 11.521 (RR) | `fato_pedidos` |
-| 3 · Quais categorias e produtos mais vendem? | Placas de vídeo (R$ 2,0 mi); produto: Crucial P3 800 (41 un.) | `fato_itens_pedido` (+ `dim_produto`) |
-| 4 · Quantos pedidos atrasam, e em quais estados? | 149 de 1.076 entregas (13,8%); mais em PA, PI e CE | `agg_entregas` |
-| 5 · Quantos pedidos são cancelados, e em que etapa? | 335 de 1.918 (17,5%); 65% antes do pagamento | `fato_pedidos` (`etapa_cancelamento`) |
+| 1 · Quanto faturamos por dia e por mês? | R$ 6,33 mi em 6 meses, média de R$ 34,4 mil/dia; pico em nov (R$ 2,74 mi) | `agg_vendas_diarias` (+ `dim_data`) |
+| 2 · Qual o ticket médio, e como varia por estado? | R$ 4.374,52; de R$ 2.661 (AC) a R$ 11.521 (RR) | `fato_pedidos` |
+| 3 · Quais categorias e produtos mais vendem? | Placas de vídeo (R$ 2,2 mi); produto: Crucial P3 800 (46 un.) | `fato_itens_pedido` (+ `dim_produto`) |
+| 4 · Quantos pedidos atrasam, e em quais estados? | 152 de 1.103 entregas (13,8%); mais em PA, PI e CE | `agg_entregas` |
+| 5 · Quantos pedidos são cancelados, e em que etapa? | 353 de 2.052 (17,2%); 66% antes do pagamento | `fato_pedidos` (`etapa_cancelamento`) |
 
 ![Painel comercial da Galahu Store no AI/BI Dashboard](dashboards/painel_comercial.png)
 

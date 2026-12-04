@@ -99,6 +99,33 @@ Bronze, Silver e Gold terminaram com `SUCCESS` e a tarefa `auditoria` falhou com
 
 Observação sobre o teste de falha: a tarefa `auditoria` registrou duas tentativas na execução (`attempt` 0 e 1), ambas `FAILED`, sem reparo manual. Na listagem, o estado de ciclo de vida da execução apareceu como `INTERNAL_ERROR`, com a tarefa em `TERMINATED` / `FAILED`. A causa desse estado e da segunda tentativa não foi investigada.
 
+### Execução de 04/12/2026
+
+Nova execução do Job com dados novos na origem: `SUCCESS`, com as 4 tarefas em `SUCCESS` (bronze 110 s, silver 134 s, gold 54 s, auditoria 34 s; cerca de 6 minutos no total).
+
+Linhas novas na Bronze nesta execução, incluindo inserções e atualizações de status:
+
+| Tabela | Linhas novas | Total na Bronze |
+|---|---|---|
+| `clientes` | 20 | 580 |
+| `enderecos` | 22 | 696 |
+| `categorias` | 0 | 10 |
+| `produtos` | 7 | 171 |
+| `pedidos` | 403 | 3.174 |
+| `itens_pedido` | 252 | 4.542 |
+| `pagamentos` | 291 | 2.942 |
+| `entregas` | 235 | 2.204 |
+
+| Medida | 02/12/2026 | 04/12/2026 |
+|---|---|---|
+| Pedidos, chaves na Bronze | 2.450 | 2.600 |
+| Pedidos na Silver | 1.918 | 2.052 |
+| Pedidos na quarentena | 532 | 548 |
+| Faturamento | R$ 5.880.559,96 | R$ 6.329.924,98 |
+| `agg_vendas_diarias` | até 2026-12-02 | até 2026-12-04 |
+
+A reconciliação `chaves na Bronze = Silver + quarentena` bate nas 8 tabelas, e `fato_pedidos` tem 2.052 linhas, igual à Silver. O faturamento de novembro passou de R$ 2.561.963,38 para R$ 2.739.542,46, porque pedidos de novembro que aguardavam pagamento avançaram de status na origem e passaram a contar como faturados.
+
 ## Problemas encontrados
 
 Nenhum.
